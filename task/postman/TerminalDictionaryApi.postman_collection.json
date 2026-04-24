@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "9d2b7bc0-3f30-4a28-8e9a-6d20f2ec6492",
+    "name": "Terminal Dictionary API",
+    "description": "Коллекция для тестирования API справочника терминалов.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Поиск терминалов по городу и области",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/api/offices/search?city={{city}}&region={{region}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "api",
+            "offices",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "{{city}}"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}"
+            }
+          ]
+        },
+        "description": "Возвращает список офисов, найденных по городу и области."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Ответ - массив', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(Array.isArray(responseJson)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Поиск идентификатора города",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/api/city/search?city={{city}}&region={{region}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "api",
+            "city",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "{{city}}"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}"
+            }
+          ]
+        },
+        "description": "Возвращает CityCode из найденной сущности Office."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Ответ - число', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(Number.isInteger(responseJson)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Негативный сценарий (город не найден)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/api/city/search?city=НесуществующийГород&region=НесуществующаяОбласть",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "api",
+            "city",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "НесуществующийГород"
+            },
+            {
+              "key": "region",
+              "value": "НесуществующаяОбласть"
+            }
+          ]
+        },
+        "description": "Проверяет, что для отсутствующего города API возвращает 404."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Проверка типов терминалов в ответе",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/api/offices/search?city={{city}}&region={{region}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "api",
+            "offices",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "{{city}}"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}"
+            }
+          ]
+        },
+        "description": "Проверяет, что в ответе есть поле type, и встречается хотя бы один тип терминала."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const responseJson = pm.response.json();",
+              "",
+              "pm.test('Ответ - непустой массив', function () {",
+              "    pm.expect(Array.isArray(responseJson)).to.be.true;",
+              "    pm.expect(responseJson.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test('У каждого офиса есть поле type', function () {",
+              "    responseJson.forEach(function (office) {",
+              "        pm.expect(office).to.have.property('type');",
+              "    });",
+              "});",
+              "",
+              "pm.test('В ответе есть минимум один известный тип', function () {",
+              "    const allowedTypes = [0, 1, 2, 'PVZ', 'POSTAMAT', 'WAREHOUSE'];",
+              "    const hasKnownType = responseJson.some(function (office) {",
+              "        return allowedTypes.includes(office.type);",
+              "    });",
+              "    pm.expect(hasKnownType).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "city",
+      "value": "Санкт-Петербург",
+      "type": "string"
+    },
+    {
+      "key": "region",
+      "value": "Санкт-Петербург",
+      "type": "string"
+    }
+  ]
+}
